@@ -1,0 +1,15 @@
+{
+  "domain": "fannconfig",
+  "name": "FANNconfig",
+  "after_dependencies": ["lovelace"],
+  "categories": ["water.water_treatment"],
+  "codeowners": ["@mattsfalco"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/mattsfalco/fann",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mattsfalco/fann/issues",
+  "requirements": ["beautifulsoup4>=4.12.0"],
+  "version": "1.0.0"
+}

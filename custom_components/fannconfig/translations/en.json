@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to FANNconfig",
+        "description": "Log in with your FANNconfig account email and password, or use the serial number and key from your device sticker.",
+        "data": {
+          "serial": "Serial number or email",
+          "key": "Key or password",
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "serial": "Your registered fannconfig.se email address or device serial number (e.g. B00000).",
+          "key": "Your fannconfig.se account password or device sticker key.",
+          "scan_interval": "60 seconds is recommended, and the shortest allowed, to go easy on fannconfig.se. The longest is 3600."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to FANNconfig again",
+        "description": "fannconfig.se no longer accepts the saved key or password for {serial}.",
+        "data": {
+          "key": "Key or password"
+        },
+        "data_description": {
+          "key": "Your fannconfig.se account password or device sticker key."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to fannconfig.se",
+      "invalid_auth": "Invalid serial/email or key/password",
+      "no_devices": "No FANN devices found on this account",
+      "unknown": "Unexpected error occurred"
+    },
+    "abort": {
+      "already_configured": "This FANNconfig account or device is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FANNconfig Options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "60 seconds is recommended, and the shortest allowed, to go easy on fannconfig.se. The longest is 3600."
+        }
+      }
+    }
+  }
+}

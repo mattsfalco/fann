@@ -1,0 +1,27 @@
+set_hourly_schedule:
+  name: Set hourly schedule
+  description: >-
+    Update one or more hourly duty-cycle slots (s0..s23) on a FANNconfig
+    device using a safe Read-Modify-Write POST to settings.jsp.
+  fields:
+    dbid:
+      name: Device DB ID
+      description: >-
+        Internal FANNconfig device ID (e.g. "123456"). If omitted, updates all
+        devices configured under the integration.
+      required: false
+      example: "123456"
+      selector:
+        text:
+    hours:
+      name: Hourly duty cycles
+      description: >-
+        Mapping of hour index (0..23) to duty cycle ("off", "15m", "30m",
+        "45m", or "on").
+      required: true
+      example:
+        0: "off"
+        10: "15m"
+        18: "off"
+      selector:
+        object:
