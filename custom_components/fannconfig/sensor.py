@@ -9,13 +9,12 @@ from homeassistant.components.sensor import SensorEntity, SensorEntityDescriptio
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FannDeviceState
 from .const import DOMAIN
 from .coordinator import FannConfigDataUpdateCoordinator
+from .entity import FannEntity
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -70,13 +69,10 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class FannStatusSensor(
-    CoordinatorEntity[FannConfigDataUpdateCoordinator], SensorEntity
-):
+class FannStatusSensor(FannEntity, SensorEntity):
     """Sensor reporting live status fields from dynamic.jsp."""
 
     entity_description: FannSensorEntityDescription
-    _attr_has_entity_name = True
 
     def __init__(
         self,
@@ -84,22 +80,8 @@ class FannStatusSensor(
         dbid: str,
         description: FannSensorEntityDescription,
     ) -> None:
-        super().__init__(coordinator)
+        super().__init__(coordinator, dbid, description.key)
         self.entity_description = description
-        self._dbid = dbid
-        device = self._device
-        self._attr_unique_id = f"fannconfig_{dbid}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, dbid)},
-            name=device.name,
-            manufacturer="FANN VA-teknik",
-            model=device.model,
-            serial_number=device.serial_number,
-        )
-
-    @property
-    def _device(self) -> FannDeviceState:
-        return self.coordinator.data[self._dbid]
 
     @property
     def native_value(self) -> str | None:

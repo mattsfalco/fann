@@ -102,6 +102,9 @@ function siteName(deviceName) {
   return match ? match[1] : deviceName;
 }
 
+const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+
 class FannConfigCard extends HTMLElement {
   constructor() {
     super();
@@ -948,7 +951,7 @@ class FannConfigCard extends HTMLElement {
     const existing = Array.from(sel.options).map((o) => o.value);
     if (existing.length !== options.length || existing.some((v, i) => v !== options[i])) {
       sel.innerHTML = options
-        .map((opt) => `<option value="${opt}">${opt}</option>`)
+        .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
         .join("");
     }
     if (options.includes(current)) {
@@ -1177,9 +1180,9 @@ class FannConfigCardEditor extends HTMLElement {
                 : devices
                     .map(
                       (d) =>
-                        `<option value="${d.id}" ${d.id === selectedDevice ? "selected" : ""}>${
-                          d.name_by_user || d.name || d.id
-                        }</option>`
+                        `<option value="${escapeHtml(d.id)}" ${
+                          d.id === selectedDevice ? "selected" : ""
+                        }>${escapeHtml(d.name_by_user || d.name || d.id)}</option>`
                     )
                     .join("")
             }
@@ -1188,7 +1191,7 @@ class FannConfigCardEditor extends HTMLElement {
 
         <div class="row">
           <label>Card Title (optional)</label>
-          <input id="ed-title" type="text" value="${titleVal}" placeholder="FANN Biobed Control Unit" />
+          <input id="ed-title" type="text" value="${escapeHtml(titleVal)}" placeholder="FANN Biobed Control Unit" />
         </div>
 
         <label class="check-row">

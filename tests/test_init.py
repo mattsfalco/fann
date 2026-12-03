@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+import logging
+from pathlib import Path
+import threading
+from unittest.mock import patch
+
 import aiohttp
 import pytest
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -278,3 +284,95 @@ async def test_card_is_served(
     response = await client.get("/fannconfig/fannconfig-card.js")
     assert response.status == 200
     assert "fannconfig-card" in await response.text()
+
+
+async def test_card_is_loaded_by_the_frontend(hass: HomeAssistant, entry) -> None:
+    """Dashboards find the card without a dashboard resource."""
+    assert "/fannconfig/fannconfig-card.js" in hass.data[DATA_EXTRA_MODULE_URL].urls
+
+
+async def test_dashboard_resources_are_left_alone(hass: HomeAssistant, entry) -> None:
+    """The resources belong to the user."""
+    resources = hass.data["lovelace"].resources
+    await resources.async_get_info()
+    assert resources.async_items() == []
+
+
+async def test_setup_does_not_block_on_the_disk(
+    hass: HomeAssistant, fann_site: AiohttpClientMocker
+) -> None:
+    """The card file is not looked at in the event loop."""
+    looked_at = []
+    real_is_file = Path.is_file
+
+    def is_file(self: Path, *args, **kwargs) -> bool:
+        if threading.get_ident() == hass.loop_thread_id:
+            looked_at.append(self.name)
+        return real_is_file(self, *args, **kwargs)
+
+    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
+    entry.add_to_hass(hass)
+    with patch.object(Path, "is_file", is_file):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    assert "fannconfig-card.js" not in looked_at
+
+
+async def test_device_missing_from_the_site(
+    hass: HomeAssistant,
+    entry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Entities are unavailable while the site leaves out the device."""
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+
+    aioclient_mock.clear_requests()
+    mock_site(aioclient_mock, device_card="")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert {hass.states.get(entity_id).state for entity_id in ENTITIES} == {
+        "unavailable"
+    }
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+
+    aioclient_mock.clear_requests()
+    mock_site(aioclient_mock)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert {e: hass.states.get(e).state for e in ENTITIES} == ENTITIES
+
+
+@pytest.mark.parametrize(
+    ("domain", "action", "entity_id", "data", "method", "path"),
+    [
+        ("switch", "turn_on", "switch.fann_bb5_b00000_sleep_mode", {}, "get", "zzz"),
+        ("switch", "turn_off", "switch.fann_bb5_b00000_sleep_mode", {}, "get", "zzz"),
+        (
+            "select",
+            "select_option",
+            "select.fann_bb5_b00000_run_schedule",
+            {"option": "Night"},
+            "post",
+            "settings",
+        ),
+    ],
+)
+async def test_failed_change_is_reported(
+    hass: HomeAssistant,
+    entry,
+    aioclient_mock: AiohttpClientMocker,
+    domain: str,
+    action: str,
+    entity_id: str,
+    data: dict[str, str],
+    method: str,
+    path: str,
+) -> None:
+    """A change the site does not accept shows up as an error in Home Assistant."""
+    aioclient_mock.clear_requests()
+    getattr(aioclient_mock, method)(f"https://fannconfig.se/{path}.jsp", status=500)
+    mock_site(aioclient_mock)
+    with pytest.raises(HomeAssistantError, match="500"):
+        await hass.services.async_call(
+            domain, action, {"entity_id": entity_id, **data}, blocking=True
+        )

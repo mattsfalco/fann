@@ -1,11 +1,11 @@
 {
   "domain": "fannconfig",
   "name": "FANNconfig",
-  "after_dependencies": ["lovelace"],
   "categories": ["water.water_treatment"],
   "codeowners": ["@mattsfalco"],
   "config_flow": true,
-  "dependencies": ["http"],
+  "connectivity": ["cloud"],
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/mattsfalco/fann",
   "integration_type": "hub",
   "iot_class": "cloud_polling",

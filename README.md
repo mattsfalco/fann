@@ -70,13 +70,7 @@ title: ""              # optional
 show_controls: true    # optional, hide the settings with false
 ```
 
-The card is added to your dashboard resources automatically. If you manage resources in YAML, add it yourself:
-
-```yaml
-resources:
-  - url: /fannconfig/fannconfig-card.js
-    type: module
-```
+Home Assistant loads the card by itself, so there is no dashboard resource to add.
 
 ## Action: set hourly schedule
 
@@ -116,4 +110,4 @@ data:
 
 ## Remove
 
-Remove the integration from **Settings** > **Devices & services**, and then remove it in the Marketplace. If you used the card, also remove `/fannconfig/fannconfig-card.js` from your dashboard resources.
+Remove the integration from **Settings** > **Devices & services**, and then remove it in the Marketplace. If you used the card, also remove it from your dashboards.

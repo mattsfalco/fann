@@ -54,6 +54,7 @@ function renderCard({
   device = {},
   config = {},
   network,
+  soundOptions,
 } = {}) {
   const registry = new Map();
   const timers = new Map();
@@ -90,6 +91,11 @@ function renderCard({
     entities[id] = { device_id: "dev" };
     states[id] = { entity_id: id, state, attributes: {} };
   }
+  if (soundOptions) {
+    const id = "select.fann_bb5_b00000_sound";
+    entities[id] = { device_id: "dev" };
+    states[id] = { entity_id: id, state: "Auto", attributes: { options: soundOptions } };
+  }
   const rowsOf = (root) =>
     root.getElementById("lcd").attributes["aria-label"]?.split("\n");
   const card = new (registry.get("fannconfig-card"))();
@@ -104,6 +110,8 @@ function renderCard({
   card.connectedCallback();
   const root = card.shadowRoot;
   return {
+    registry,
+    root,
     rowsNow: () => rowsOf(root),
     timers: () => timers.size,
     calls,
@@ -360,6 +368,43 @@ test("the button shows that it is being held", () => {
 });
 
 // Symbols outside ASCII turn into garbage if the file is read in another encoding.
+const MARKUP = '"><img src=x onerror=alert(1)>&\'';
+const ESCAPED = "&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&amp;&#39;";
+
+function renderEditor({ config = {}, device = {} }) {
+  const { registry } = renderCard();
+  const editor = new (registry.get("fannconfig-card-editor"))();
+  editor.setConfig(config);
+  editor.hass = { devices: { dev: { id: "dev", manufacturer: "FANN VA-teknik", ...device } } };
+  return editor.shadowRoot.innerHTML;
+}
+
+for (const [what, input] of Object.entries({
+  "the title": { config: { title: MARKUP } },
+  "a device name": { device: { name: MARKUP } },
+  "a device name given by the user": { device: { name: "FANN", name_by_user: MARKUP } },
+  "a device ID": { device: { id: MARKUP } },
+})) {
+  test(`${what} is shown as text in the editor`, () => {
+    const html = renderEditor(input);
+    assert.ok(!html.includes(MARKUP));
+    assert.ok(html.includes(ESCAPED));
+  });
+}
+
+test("the editor shows a normal title and device name", () => {
+  const html = renderEditor({ config: { title: "Well" }, device: { name: "FANN BB5 (B00000)" } });
+  assert.match(html, /value="Well"/);
+  assert.match(html, /<option value="dev" selected>FANN BB5 \(B00000\)<\/option>/);
+});
+
+test("the options of a setting are shown as text", () => {
+  const { root } = renderCard({ soundOptions: ["Auto", MARKUP] });
+  const html = root.getElementById("sel-sound").innerHTML;
+  assert.ok(html.includes('<option value="Auto">Auto</option>'));
+  assert.ok(html.includes(`<option value="${ESCAPED}">${ESCAPED}</option>`));
+});
+
 test("the card file is plain ASCII", () => {
   const bad = readFileSync(CARD, "utf8").match(/[^\x00-\x7f]/g) ?? [];
   assert.deepEqual([...new Set(bad)], []);

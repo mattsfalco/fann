@@ -7,13 +7,11 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .api import FannDeviceState
 from .const import DOMAIN
 from .coordinator import FannConfigDataUpdateCoordinator
+from .entity import FannEntity
 
 
 async def async_setup_entry(
@@ -29,33 +27,16 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class FannSleepModeSwitch(
-    CoordinatorEntity[FannConfigDataUpdateCoordinator], SwitchEntity
-):
+class FannSleepModeSwitch(FannEntity, SwitchEntity):
     """Switch representing device sleep mode (ON = sleeping / Zzz, OFF = awake)."""
 
-    _attr_has_entity_name = True
     _attr_name = "Sleep mode"
     _attr_icon = "mdi:sleep"
 
     def __init__(
         self, coordinator: FannConfigDataUpdateCoordinator, dbid: str
     ) -> None:
-        super().__init__(coordinator)
-        self._dbid = dbid
-        device = self._device
-        self._attr_unique_id = f"fannconfig_{dbid}_sleep_mode"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, dbid)},
-            name=device.name,
-            manufacturer="FANN VA-teknik",
-            model=device.model,
-            serial_number=device.serial_number,
-        )
-
-    @property
-    def _device(self) -> FannDeviceState:
-        return self.coordinator.data[self._dbid]
+        super().__init__(coordinator, dbid, "sleep_mode")
 
     @property
     def is_on(self) -> bool:
@@ -64,10 +45,12 @@ class FannSleepModeSwitch(
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Put the device into sleep mode (GET /zzz.jsp?id=<dbid>&state=Z)."""
-        await self.coordinator.client.set_sleep_state(self._dbid, sleep=True)
-        await self.coordinator.async_request_refresh()
+        await self._async_change(
+            self.coordinator.client.set_sleep_state(self._dbid, sleep=True)
+        )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Wake the device up (GET /zzz.jsp?id=<dbid>&state=W)."""
-        await self.coordinator.client.set_sleep_state(self._dbid, sleep=False)
-        await self.coordinator.async_request_refresh()
+        await self._async_change(
+            self.coordinator.client.set_sleep_state(self._dbid, sleep=False)
+        )

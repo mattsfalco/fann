@@ -8,11 +8,8 @@ from homeassistant.components.select import SelectEntity, SelectEntityDescriptio
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .api import FannDeviceState
 from .const import (
     ADVANCED_MODE_MAP,
     ADVANCED_MODE_REV,
@@ -33,6 +30,7 @@ from .const import (
     TIME_ZONE_REV,
 )
 from .coordinator import FannConfigDataUpdateCoordinator
+from .entity import FannEntity
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -142,13 +140,10 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class FannSettingSelect(
-    CoordinatorEntity[FannConfigDataUpdateCoordinator], SelectEntity
-):
+class FannSettingSelect(FannEntity, SelectEntity):
     """Select entity representing a discrete configuration setting on settings.jsp."""
 
     entity_description: FannSelectEntityDescription
-    _attr_has_entity_name = True
 
     def __init__(
         self,
@@ -156,22 +151,8 @@ class FannSettingSelect(
         dbid: str,
         description: FannSelectEntityDescription,
     ) -> None:
-        super().__init__(coordinator)
+        super().__init__(coordinator, dbid, description.key)
         self.entity_description = description
-        self._dbid = dbid
-        device = self._device
-        self._attr_unique_id = f"fannconfig_{dbid}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, dbid)},
-            name=device.name,
-            manufacturer="FANN VA-teknik",
-            model=device.model,
-            serial_number=device.serial_number,
-        )
-
-    @property
-    def _device(self) -> FannDeviceState:
-        return self.coordinator.data[self._dbid]
 
     @property
     def current_option(self) -> str | None:
@@ -184,7 +165,8 @@ class FannSettingSelect(
     async def async_select_option(self, option: str) -> None:
         """Update the setting on fannconfig.se via Read-Modify-Write POST."""
         code = self.entity_description.label_to_code[option]
-        await self.coordinator.client.update_device_settings(
-            self._dbid, {self.entity_description.param_key: code}
+        await self._async_change(
+            self.coordinator.client.update_device_settings(
+                self._dbid, {self.entity_description.param_key: code}
+            )
         )
-        await self.coordinator.async_request_refresh()

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
 import json
+from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -63,6 +66,15 @@ def _auto_enable_custom_integrations(
     enable_custom_integrations: None,
 ) -> None:
     """Load the integration from custom_components in every test."""
+
+
+@pytest.fixture(autouse=True)
+def _frontend_without_its_files(tmp_path: Path) -> Generator[None]:
+    """Set up the frontend without the large package with the built files."""
+    with patch(
+        "homeassistant.components.frontend._frontend_root", return_value=tmp_path
+    ):
+        yield
 
 
 async def _login_redirect(method: str, url: URL, data) -> AiohttpClientMockResponse:
