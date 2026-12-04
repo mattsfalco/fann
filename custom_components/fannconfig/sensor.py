@@ -27,26 +27,26 @@ class FannSensorEntityDescription(SensorEntityDescription):
 SENSOR_DESCRIPTIONS: tuple[FannSensorEntityDescription, ...] = (
     FannSensorEntityDescription(
         key="connection_status",
-        name="Connection status",
+        translation_key="connection_status",
         icon="mdi:wifi-check",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda dev: dev.connection,
     ),
     FannSensorEntityDescription(
         key="status_info",
-        name="Status info",
+        translation_key="status_info",
         icon="mdi:information-outline",
         value_fn=lambda dev: dev.status_text,
     ),
     FannSensorEntityDescription(
         key="active_run_schedule",
-        name="Active run schedule",
+        translation_key="active_run_schedule",
         icon="mdi:calendar-check",
         value_fn=lambda dev: dev.active_run_schedule,
     ),
     FannSensorEntityDescription(
         key="wifi_network",
-        name="WiFi network",
+        translation_key="wifi_network",
         icon="mdi:wifi",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda dev: dev.wifi_network,

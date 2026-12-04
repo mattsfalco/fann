@@ -1,4 +1,5 @@
 {
   "name": "FANNconfig",
+  "country": ["NO", "SE"],
   "homeassistant": "2026.11.0"
 }

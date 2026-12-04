@@ -4,6 +4,8 @@ Monitor and control FANN Wi-Fi wastewater controllers from Home Assistant, throu
 
 Tested with the FANN BB5 WiFi controller. Other models that show up in your fannconfig.se account may work too. If yours does, or does not, please [open an issue](https://github.com/mattsfalco/fann/issues).
 
+The controllers are made by FANN VA-teknik. Their manuals are on [fann.se](https://fann.se) in Sweden and [fann-norge.no](https://fann-norge.no) in Norway.
+
 This is an unofficial integration. It is not made, endorsed, or supported by FANN VA-teknik. The FANN name belongs to its owner, and is only used to say which controllers this works with. It reads the fannconfig.se website, so a change to that site can break it.
 
 ## What you get
@@ -29,6 +31,8 @@ Every controller in your account becomes a device with these entities:
 | Changes pending | Binary sensor | On while settings wait to reach the controller |
 
 It also adds an action to change the hourly schedule, and a dashboard card.
+
+The integration and the card follow the language of Home Assistant, and are available in English, Swedish, and Norwegian (Bokmål). Settings like Standard, Day, and Night stay in English, as on the display of the controller and on fannconfig.se.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation

@@ -29,6 +29,14 @@ class FakeElement {
   attachShadow() {
     this.shadowRoot = new FakeElement();
   }
+  // Like in a browser, new markup replaces the elements inside.
+  get innerHTML() {
+    return this.html ?? "";
+  }
+  set innerHTML(html) {
+    this.html = html;
+    this.children = new Map();
+  }
   getElementById(id) {
     if (!this.children.has(id)) this.children.set(id, new FakeElement());
     return this.children.get(id);
@@ -55,6 +63,10 @@ function renderCard({
   config = {},
   network,
   soundOptions,
+  language,
+  pageLanguage,
+  warning,
+  ids = {},
 } = {}) {
   const registry = new Map();
   const timers = new Map();
@@ -75,6 +87,7 @@ function renderCard({
       return nextTimer++;
     },
     clearInterval: (id) => timers.delete(id),
+    ...(pageLanguage ? { document: { documentElement: { lang: pageLanguage } } } : {}),
   });
   vm.runInContext(readFileSync(CARD, "utf8"), context);
 
@@ -84,16 +97,18 @@ function renderCard({
     "sensor.fann_bb5_b00000_active_run_schedule": schedule,
     "switch.fann_bb5_b00000_sleep_mode": sleep,
     ...(network === undefined ? {} : { "sensor.fann_bb5_b00000_wifi_network": network }),
+    ...(warning === undefined ? {} : { "binary_sensor.fann_bb5_b00000_warning": warning }),
   };
   const entities = {};
   const states = {};
-  for (const [id, state] of Object.entries(values)) {
-    entities[id] = { device_id: "dev" };
+  for (const [englishId, state] of Object.entries(values)) {
+    const [id, translationKey] = ids[englishId] ?? [englishId];
+    entities[id] = { device_id: "dev", ...(translationKey ? { translation_key: translationKey } : {}) };
     states[id] = { entity_id: id, state, attributes: {} };
   }
   if (soundOptions) {
-    const id = "select.fann_bb5_b00000_sound";
-    entities[id] = { device_id: "dev" };
+    const [id, translationKey] = ids["select.fann_bb5_b00000_sound"] ?? ["select.fann_bb5_b00000_sound"];
+    entities[id] = { device_id: "dev", ...(translationKey ? { translation_key: translationKey } : {}) };
     states[id] = { entity_id: id, state: "Auto", attributes: { options: soundOptions } };
   }
   const rowsOf = (root) =>
@@ -101,17 +116,21 @@ function renderCard({
   const card = new (registry.get("fannconfig-card"))();
   card.setConfig(config);
   const calls = [];
-  card.hass = {
+  const hass = {
     callService: (...args) => calls.push(args.slice(0, 2).join(".")),
     devices: { dev: { id: "dev", manufacturer: "FANN VA-teknik", ...device } },
     entities,
     states,
+    ...(language ? { language, locale: { language } } : {}),
   };
+  card.hass = hass;
   card.connectedCallback();
   const root = card.shadowRoot;
   return {
     registry,
     root,
+    hass,
+    context,
     rowsNow: () => rowsOf(root),
     timers: () => timers.size,
     calls,
@@ -371,11 +390,14 @@ test("the button shows that it is being held", () => {
 const MARKUP = '"><img src=x onerror=alert(1)>&\'';
 const ESCAPED = "&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&amp;&#39;";
 
-function renderEditor({ config = {}, device = {} }) {
+function renderEditor({ config = {}, device = {}, language, devices }) {
   const { registry } = renderCard();
   const editor = new (registry.get("fannconfig-card-editor"))();
   editor.setConfig(config);
-  editor.hass = { devices: { dev: { id: "dev", manufacturer: "FANN VA-teknik", ...device } } };
+  editor.hass = {
+    devices: devices ?? { dev: { id: "dev", manufacturer: "FANN VA-teknik", ...device } },
+    ...(language ? { locale: { language } } : {}),
+  };
   return editor.shadowRoot.innerHTML;
 }
 
@@ -408,4 +430,93 @@ test("the options of a setting are shown as text", () => {
 test("the card file is plain ASCII", () => {
   const bad = readFileSync(CARD, "utf8").match(/[^\x00-\x7f]/g) ?? [];
   assert.deepEqual([...new Set(bad)], []);
+});
+
+// Swedish and Norwegian. The unit prints its display and label in English, so they stay.
+const CARD_TEXT = {
+  en: ['title="Wi-Fi connection"', ">Run schedule</label>", ">Configuration &amp; Limits<",
+    'aria-label="Hold 3 seconds to turn sleep mode on or off"', ">Sleep Mode (Zzz)</option>"],
+  sv: ['title="WiFi-anslutning"', ">Driftschema</label>", ">Inst\u00e4llningar och gr\u00e4nser<",
+    'aria-label="H\u00e5ll in i 3 sekunder f\u00f6r att sl\u00e5 p\u00e5 eller av vilol\u00e4get"',
+    ">Vilol\u00e4ge (Zzz)</option>"],
+  nb: ['title="WiFi-tilkobling"', ">Driftsprogram</label>", ">Innstillinger og grenser<",
+    'aria-label="Hold inne i 3 sekunder for \u00e5 sl\u00e5 hvilemodus av eller p\u00e5"',
+    ">Hvilemodus (Zzz)</option>"],
+};
+
+for (const [language, expected] of Object.entries({
+  en: "en", sv: "sv", nb: "nb", nn: "nb", "sv-FI": "sv", de: "en", undefined: "en",
+})) {
+  test(`the card in language ${language} is shown in ${expected}`, () => {
+    const { root } = renderCard({ language: language === "undefined" ? undefined : language });
+    for (const text of CARD_TEXT[expected]) assert.ok(root.innerHTML.includes(text), text);
+  });
+}
+
+test("the display and the printed label stay in English like on the unit", () => {
+  const { root, rows } = renderCard({ language: "sv", sleep: "on", device: { serial_number: "B00000" } });
+  assert.deepEqual(rows, ["   Sleep mode   ", "Standard WiFi OK"]);
+  assert.ok(root.innerHTML.includes("Log in to configure<strong>www.fannconfig.se</strong>"));
+  assert.equal(root.getElementById("label-id-type").textContent, "Serial:");
+});
+
+test("the header shows the alarm in the language of the user", () => {
+  const { root } = renderCard({ language: "sv", warning: "on" });
+  assert.equal(root.getElementById("header-badge").textContent, "LARM");
+});
+
+test("the card follows a change of language", () => {
+  const { root, card, hass } = renderCard({ language: "sv" });
+  card.hass = { ...hass, language: "nb", locale: { language: "nb" } };
+  for (const text of CARD_TEXT.nb) assert.ok(root.innerHTML.includes(text), text);
+});
+
+test("the editor is shown in the language of the user", () => {
+  const html = renderEditor({ language: "sv" });
+  assert.ok(html.includes("<label>FANN-enhet</label>"));
+  assert.ok(html.includes("Kortets rubrik (valfritt)"));
+  assert.ok(renderEditor({ language: "nb", devices: {} }).includes("Fant ingen FANNconfig-enheter"));
+});
+
+test("the card picker describes the card in the language of the page", () => {
+  const sv = renderCard({ pageLanguage: "sv" }).context.window.customCards[0];
+  assert.equal(sv.name, "FANN Biobed Control Unit");
+  assert.match(sv.description, /^Interaktivt kort/);
+  const en = renderCard().context.window.customCards[0];
+  assert.match(en.description, /^Interactive FANN Biobed 5 Control Unit card/);
+});
+
+// Home Assistant names new entity IDs in Swedish or Norwegian when that is its language.
+const SWEDISH_IDS = {
+  "sensor.fann_bb5_b00000_connection_status": ["sensor.fann_bb5_b00000_anslutningsstatus", "connection_status"],
+  "sensor.fann_bb5_b00000_status_info": ["sensor.fann_bb5_b00000_statusinformation", "status_info"],
+  "sensor.fann_bb5_b00000_active_run_schedule": ["sensor.fann_bb5_b00000_aktivt_driftschema", "active_run_schedule"],
+  "sensor.fann_bb5_b00000_wifi_network": ["sensor.fann_bb5_b00000_wifi_natverk", "wifi_network"],
+  "switch.fann_bb5_b00000_sleep_mode": ["switch.fann_bb5_b00000_vilolage", "sleep_mode"],
+  "binary_sensor.fann_bb5_b00000_warning": ["binary_sensor.fann_bb5_b00000_varning", "warning"],
+  "select.fann_bb5_b00000_sound": ["select.fann_bb5_b00000_ljud", "sound"],
+};
+
+test("the card finds entities with Swedish entity IDs", () => {
+  const { root, rows, led } = renderCard({
+    ids: SWEDISH_IDS, language: "sv", schedule: "Night", network: "HomeNet",
+    warning: "on", soundOptions: ["Auto", "On", "Off"],
+  });
+  assert.deepEqual(rows, ["   Status ok    ", "Night    WiFi OK"]);
+  assert.equal(led, "led-dot blue-on");
+  assert.equal(root.getElementById("header-badge").textContent, "LARM");
+  assert.ok(root.getElementById("sel-sound").innerHTML.includes('<option value="Auto">Auto</option>'));
+});
+
+test("the card finds a sleeping unit with Swedish entity IDs", () => {
+  const { rows } = renderCard({ ids: SWEDISH_IDS, sleep: "on" });
+  assert.equal(rows[0], "   Sleep mode   ");
+});
+
+test("the settings stay open when the language changes", () => {
+  const { root, card, hass } = renderCard({ language: "sv" });
+  root.getElementById("btn-drawer").fire("click");
+  card.hass = { ...hass, language: "nb", locale: { language: "nb" } };
+  assert.ok(root.getElementById("advanced-box").classList.contains("open"));
+  assert.ok(root.getElementById("drawer-arrow").classList.contains("open"));
 });

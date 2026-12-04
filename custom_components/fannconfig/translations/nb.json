@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Koble til FANNconfig",
+        "description": "Logg inn med e-postadressen og passordet for FANNconfig-kontoen din, eller med serienummeret og nøkkelen på klistremerket på styreenheten.",
+        "data": {
+          "serial": "Serienummer eller e-postadresse",
+          "key": "Nøkkel eller passord",
+          "scan_interval": "Oppdateringsintervall (sekunder)"
+        },
+        "data_description": {
+          "serial": "E-postadressen du har registrert på fannconfig.se, eller serienummeret til styreenheten (f.eks. B00000).",
+          "key": "Passordet til kontoen din på fannconfig.se, eller nøkkelen på klistremerket.",
+          "scan_interval": "60 sekunder anbefales og er det korteste som er tillatt, for å skåne fannconfig.se. Det lengste er 3600."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logg inn på FANNconfig igjen",
+        "description": "fannconfig.se godtar ikke lenger den lagrede nøkkelen eller det lagrede passordet for {serial}.",
+        "data": {
+          "key": "Nøkkel eller passord"
+        },
+        "data_description": {
+          "key": "Passordet til kontoen din på fannconfig.se, eller nøkkelen på klistremerket."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke koble til fannconfig.se",
+      "invalid_auth": "Feil serienummer/e-postadresse eller nøkkel/passord",
+      "no_devices": "Fant ingen FANN-enheter på denne kontoen",
+      "unknown": "Det oppstod en uventet feil"
+    },
+    "abort": {
+      "already_configured": "Denne FANNconfig-kontoen eller styreenheten er allerede lagt til"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FANNconfig-alternativer",
+        "data": {
+          "scan_interval": "Oppdateringsintervall (sekunder)"
+        },
+        "data_description": {
+          "scan_interval": "60 sekunder anbefales og er det korteste som er tillatt, for å skåne fannconfig.se. Det lengste er 3600."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "warning": {
+        "name": "Advarsel"
+      },
+      "changes_pending": {
+        "name": "Ventende endringer"
+      }
+    },
+    "select": {
+      "run_schedule": {
+        "name": "Driftsprogram"
+      },
+      "advanced_mode": {
+        "name": "Avansert modus"
+      },
+      "sound": {
+        "name": "Lyd"
+      },
+      "delay_start": {
+        "name": "Forsinket start"
+      },
+      "min_limit": {
+        "name": "Laveste effektgrense"
+      },
+      "max_limit": {
+        "name": "Høyeste effektgrense"
+      },
+      "runtime_limit": {
+        "name": "Driftstidsgrense"
+      },
+      "time_zone": {
+        "name": "Tidssone"
+      }
+    },
+    "sensor": {
+      "connection_status": {
+        "name": "Tilkoblingsstatus"
+      },
+      "status_info": {
+        "name": "Statusinformasjon"
+      },
+      "active_run_schedule": {
+        "name": "Aktivt driftsprogram"
+      },
+      "wifi_network": {
+        "name": "WiFi-nettverk"
+      }
+    },
+    "switch": {
+      "sleep_mode": {
+        "name": "Hvilemodus"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_hour": {
+      "message": "Time {hour} er ikke et heltall fra 0 til 23"
+    },
+    "invalid_duty_cycle": {
+      "message": "{duty_cycle} er ikke en gyldig driftstid for time {hour}. Bruk off, 15m, 30m, 45m eller on"
+    },
+    "not_set_up": {
+      "message": "FANNconfig er ikke satt opp"
+    },
+    "device_not_found": {
+      "message": "Ingen FANNconfig-enhet har ID-en {dbid}"
+    },
+    "schedule_failed": {
+      "message": "Kunne ikke endre driftstiden per time for {device}: {error}"
+    },
+    "change_failed": {
+      "message": "Kunne ikke endre {device}: {error}"
+    }
+  },
+  "services": {
+    "set_hourly_schedule": {
+      "name": "Angi driftstid per time",
+      "description": "Endrer driftstiden for én eller flere timer og lar alle andre innstillinger være som de er.",
+      "fields": {
+        "dbid": {
+          "name": "Enhets-ID",
+          "description": "ID-en til styreenheten på fannconfig.se, f.eks. 123456. La feltet stå tomt for å endre alle styreenheter."
+        },
+        "hours": {
+          "name": "Timer",
+          "description": "Timene som skal endres, fra 0 til 23, hver med en driftstid: off, 15m, 30m, 45m eller on."
+        }
+      }
+    }
+  }
+}

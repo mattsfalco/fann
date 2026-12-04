@@ -48,6 +48,11 @@ class FannEntity(CoordinatorEntity[FannConfigDataUpdateCoordinator]):
             await request
         except FannConfigError as err:
             raise HomeAssistantError(
-                f"Could not change {self._device.name}: {err}"
+                translation_domain=DOMAIN,
+                translation_key="change_failed",
+                translation_placeholders={
+                    "device": self._device.name,
+                    "error": str(err),
+                },
             ) from err
         await self.coordinator.async_request_refresh()

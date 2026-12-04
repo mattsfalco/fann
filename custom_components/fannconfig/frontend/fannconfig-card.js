@@ -3,11 +3,135 @@
  * Bundled with the FANNconfig Home Assistant integration
  */
 
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.1.0";
 
 const SLEEP_HOLD_MS = 3000;
 
 const RUN_MODES = ["Standard", "Day", "Night", "Service", "Manual"];
+
+// Texts around the unit. The display and the printed label stay in English, like on the unit.
+// Letters outside ASCII are written as \u escapes, so the file reads the same in any encoding.
+const CARD_STRINGS = {
+  en: {
+    wifiLed: "Wi-Fi connection",
+    statusLed: "Operating status",
+    alarmLed: "Alarm",
+    previous: "Previous run schedule",
+    next: "Next run schedule",
+    sleepHold: "Hold 3 seconds to turn sleep mode on or off",
+    runSchedule: "Run schedule",
+    alarmSound: "Alarm sound",
+    delayStart: "Delay start",
+    operatingState: "Operating state",
+    awake: "Active (Awake)",
+    asleep: "Sleep Mode (Zzz)",
+    drawer: "Configuration & Limits",
+    timeZone: "Time zone",
+    runtimeLimit: "Runtime limit",
+    minPower: "Min power limit",
+    maxPower: "Max power limit",
+    advancedMode: "Advanced mode",
+    unavailable: "Unavailable",
+    noDevice: "No FANNconfig device selected. Edit this card to choose your device.",
+    alarm: "ALARM",
+    syncing: "SYNCING...",
+    sleeping: "SLEEP (ZZZ)",
+    device: "FANN Device",
+    noDevices: "No FANNconfig devices found",
+    cardTitle: "Card Title (optional)",
+    showControls: "Show settings & schedule dropdowns below control unit",
+    description: "Interactive FANN Biobed 5 Control Unit card with live LEDs, LCD display, and settings.",
+  },
+  sv: {
+    wifiLed: "WiFi-anslutning",
+    statusLed: "Driftstatus",
+    alarmLed: "Larm",
+    previous: "F\u00f6reg\u00e5ende driftschema",
+    next: "N\u00e4sta driftschema",
+    sleepHold: "H\u00e5ll in i 3 sekunder f\u00f6r att sl\u00e5 p\u00e5 eller av vilol\u00e4get",
+    runSchedule: "Driftschema",
+    alarmSound: "Larmljud",
+    delayStart: "F\u00f6rdr\u00f6jd start",
+    operatingState: "Driftl\u00e4ge",
+    awake: "Aktiv",
+    asleep: "Vilol\u00e4ge (Zzz)",
+    drawer: "Inst\u00e4llningar och gr\u00e4nser",
+    timeZone: "Tidszon",
+    runtimeLimit: "G\u00e5ngtidsgr\u00e4ns",
+    minPower: "L\u00e4gsta effektgr\u00e4ns",
+    maxPower: "H\u00f6gsta effektgr\u00e4ns",
+    advancedMode: "Avancerat l\u00e4ge",
+    unavailable: "Ej tillg\u00e4nglig",
+    noDevice: "Ingen FANNconfig-enhet vald. Redigera kortet f\u00f6r att v\u00e4lja din styrenhet.",
+    alarm: "LARM",
+    syncing: "SYNKAR...",
+    sleeping: "VILOL\u00c4GE (ZZZ)",
+    device: "FANN-enhet",
+    noDevices: "Inga FANNconfig-enheter hittades",
+    cardTitle: "Kortets rubrik (valfritt)",
+    showControls: "Visa inst\u00e4llningar och driftschema under styrenheten",
+    description: "Interaktivt kort f\u00f6r styrenheten till FANN Biob\u00e4dd 5, med lampor, display och inst\u00e4llningar.",
+  },
+  nb: {
+    wifiLed: "WiFi-tilkobling",
+    statusLed: "Driftsstatus",
+    alarmLed: "Alarm",
+    previous: "Forrige driftsprogram",
+    next: "Neste driftsprogram",
+    sleepHold: "Hold inne i 3 sekunder for \u00e5 sl\u00e5 hvilemodus av eller p\u00e5",
+    runSchedule: "Driftsprogram",
+    alarmSound: "Alarmlyd",
+    delayStart: "Forsinket start",
+    operatingState: "Driftsmodus",
+    awake: "Aktiv",
+    asleep: "Hvilemodus (Zzz)",
+    drawer: "Innstillinger og grenser",
+    timeZone: "Tidssone",
+    runtimeLimit: "Driftstidsgrense",
+    minPower: "Laveste effektgrense",
+    maxPower: "H\u00f8yeste effektgrense",
+    advancedMode: "Avansert modus",
+    unavailable: "Utilgjengelig",
+    noDevice: "Ingen FANNconfig-enhet valgt. Rediger kortet for \u00e5 velge styreenheten din.",
+    alarm: "ALARM",
+    syncing: "SYNKRONISERER...",
+    sleeping: "HVILEMODUS (ZZZ)",
+    device: "FANN-enhet",
+    noDevices: "Fant ingen FANNconfig-enheter",
+    cardTitle: "Korttittel (valgfritt)",
+    showControls: "Vis innstillinger og driftsprogram under styreenheten",
+    description: "Interaktivt kort for styreenheten til FANN Biobed 5, med lamper, display og innstillinger.",
+  },
+};
+
+// Nynorsk falls back to Bokmal, every other language to English.
+function cardLanguage(code) {
+  const base = String(code || "").toLowerCase().split(/[-_]/)[0];
+  const language = base === "nn" || base === "no" ? "nb" : base;
+  return CARD_STRINGS[language] ? language : "en";
+}
+
+const hassLanguage = (hass) =>
+  cardLanguage(hass && ((hass.locale && hass.locale.language) || hass.language));
+
+// The entities of the integration, by the translation key they have in any language.
+const ENTITY_KEYS = {
+  "binary_sensor.warning": "warning",
+  "binary_sensor.changes_pending": "changes_pending",
+  "sensor.connection_status": "connection_status",
+  "sensor.status_info": "status_info",
+  "sensor.active_run_schedule": "active_run_schedule",
+  "sensor.wifi_network": "wifi_network",
+  "switch.sleep_mode": "sleep_mode",
+  "select.run_schedule": "run_schedule",
+  "select.sound": "sound",
+  "select.delay_start": "delay_start",
+  "select.advanced_mode": "advanced_mode",
+  "select.min_limit": "min_limit",
+  "select.max_limit": "max_limit",
+  "select.runtime_limit": "runtime_limit",
+  "select.time_zone": "time_zone",
+};
 
 // The display is a 16-column dot matrix. Each character is five columns of eight
 // dots, one byte per column, with the top dot in the lowest bit.
@@ -156,7 +280,7 @@ class FannConfigCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    if (!this._rendered) {
+    if (!this._rendered || this._language !== hassLanguage(hass)) {
       this._renderBase();
       this._rendered = true;
     }
@@ -206,7 +330,14 @@ class FannConfigCard extends HTMLElement {
         const stateObj = this._hass.states[entityId];
         if (!stateObj) continue;
 
-        // Match by suffix or translation/unique key pattern
+        // The translation key stays the same in every language, the entity ID does not.
+        const byKey = reg.translation_key && ENTITY_KEYS[`${entityId.split(".")[0]}.${reg.translation_key}`];
+        if (byKey) {
+          mapped[byKey] = stateObj;
+          continue;
+        }
+
+        // Entities from before the translations: match the end of the entity ID.
         if (entityId.startsWith("binary_sensor.")) {
           if (entityId.endsWith("_warning") || stateObj.attributes.device_class === "problem") {
             mapped.warning = stateObj;
@@ -306,6 +437,8 @@ class FannConfigCard extends HTMLElement {
   }
 
   _renderBase() {
+    this._language = hassLanguage(this._hass);
+    const text = (key) => escapeHtml(CARD_STRINGS[this._language][key]);
     this.shadowRoot.innerHTML = `
       <style>
         :host {
@@ -739,7 +872,7 @@ class FannConfigCard extends HTMLElement {
         </div>
 
         <div id="empty-state" class="empty-state" style="display:none;">
-          No FANNconfig device selected. Edit this card to choose your device.
+          ${text("noDevice")}
         </div>
 
         <div id="main-content">
@@ -765,7 +898,7 @@ class FannConfigCard extends HTMLElement {
             <div class="body">
               <div class="faceplate">
                 <div class="leds">
-                  <div class="led-item" title="Wi-Fi connection">
+                  <div class="led-item" title="${text("wifiLed")}">
                     <svg class="led-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                       <path d="M1.6 8.6 A14.5 14.5 0 0 1 22.4 8.6"/>
                       <path d="M4.9 12.2 A10 10 0 0 1 19.1 12.2"/>
@@ -774,13 +907,13 @@ class FannConfigCard extends HTMLElement {
                     </svg>
                     <span class="led-dot" id="led-wifi"></span>
                   </div>
-                  <div class="led-item" title="Operating status">
+                  <div class="led-item" title="${text("statusLed")}">
                     <svg class="led-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M1.2 12.6 L4.6 11.2 L10.4 18.2 L22.2 0.8 L23.4 1.6 L11 23 Z"/>
                     </svg>
                     <span class="led-dot" id="led-status"></span>
                   </div>
-                  <div class="led-item" title="Alarm">
+                  <div class="led-item" title="${text("alarmLed")}">
                     <svg class="led-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M9.2 1 H14.8 L13.2 17 H10.8 Z"/>
                       <circle cx="12" cy="21.2" r="1.8"/>
@@ -804,17 +937,17 @@ class FannConfigCard extends HTMLElement {
                 </div>
 
                 <div class="keys">
-                  <button class="hw-btn" id="btn-prev" type="button" title="Previous run schedule" aria-label="Previous run schedule">
+                  <button class="hw-btn" id="btn-prev" type="button" title="${text("previous")}" aria-label="${text("previous")}">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M17 4 V20 L3.5 12 Z"/>
                     </svg>
                   </button>
-                  <button class="hw-btn" id="btn-next" type="button" title="Next run schedule" aria-label="Next run schedule">
+                  <button class="hw-btn" id="btn-next" type="button" title="${text("next")}" aria-label="${text("next")}">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M7 4 V20 L20.5 12 Z"/>
                     </svg>
                   </button>
-                  <button class="hw-btn" id="btn-sleep" type="button" title="Hold 3 seconds to turn sleep mode on or off" aria-label="Hold 3 seconds to turn sleep mode on or off">
+                  <button class="hw-btn" id="btn-sleep" type="button" title="${text("sleepHold")}" aria-label="${text("sleepHold")}">
                     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path d="M12 2.8 L21.2 12 L12 21.2 L2.8 12 Z"/>
                     </svg>
@@ -840,51 +973,51 @@ class FannConfigCard extends HTMLElement {
           <div class="controls-section" id="controls-section">
             <div class="control-grid">
               <div class="field">
-                <label for="sel-run-schedule">Run schedule</label>
+                <label for="sel-run-schedule">${text("runSchedule")}</label>
                 <select id="sel-run-schedule"></select>
               </div>
               <div class="field">
-                <label for="sel-sound">Alarm sound</label>
+                <label for="sel-sound">${text("alarmSound")}</label>
                 <select id="sel-sound"></select>
               </div>
               <div class="field">
-                <label for="sel-delay-start">Delay start</label>
+                <label for="sel-delay-start">${text("delayStart")}</label>
                 <select id="sel-delay-start"></select>
               </div>
               <div class="field">
-                <label for="sel-sleep">Operating state</label>
+                <label for="sel-sleep">${text("operatingState")}</label>
                 <select id="sel-sleep">
-                  <option value="off">Active (Awake)</option>
-                  <option value="on">Sleep Mode (Zzz)</option>
+                  <option value="off">${text("awake")}</option>
+                  <option value="on">${text("asleep")}</option>
                 </select>
               </div>
             </div>
 
             <button class="drawer-toggle" id="btn-drawer" type="button">
-              <span>Configuration &amp; Limits</span>
+              <span>${text("drawer")}</span>
               <span class="drawer-arrow" id="drawer-arrow"></span>
             </button>
 
             <div class="advanced-box" id="advanced-box">
               <div class="control-grid">
                 <div class="field">
-                  <label for="sel-time-zone">Time zone</label>
+                  <label for="sel-time-zone">${text("timeZone")}</label>
                   <select id="sel-time-zone"></select>
                 </div>
                 <div class="field">
-                  <label for="sel-runtime-limit">Runtime limit</label>
+                  <label for="sel-runtime-limit">${text("runtimeLimit")}</label>
                   <select id="sel-runtime-limit"></select>
                 </div>
                 <div class="field">
-                  <label for="sel-min-limit">Min power limit</label>
+                  <label for="sel-min-limit">${text("minPower")}</label>
                   <select id="sel-min-limit"></select>
                 </div>
                 <div class="field">
-                  <label for="sel-max-limit">Max power limit</label>
+                  <label for="sel-max-limit">${text("maxPower")}</label>
                   <select id="sel-max-limit"></select>
                 </div>
                 <div class="field">
-                  <label for="sel-advanced-mode">Advanced mode</label>
+                  <label for="sel-advanced-mode">${text("advancedMode")}</label>
                   <select id="sel-advanced-mode"></select>
                 </div>
               </div>
@@ -899,10 +1032,15 @@ class FannConfigCard extends HTMLElement {
     root.getElementById("btn-next").addEventListener("click", () => this._cycleRunSchedule(1));
     this._bindSleepButton(root.getElementById("btn-sleep"));
 
-    root.getElementById("btn-drawer").addEventListener("click", () => {
-      this._showSettings = !this._showSettings;
+    // A new render, after a change of language, keeps the settings open or closed.
+    const showSettings = () => {
       root.getElementById("advanced-box").classList.toggle("open", this._showSettings);
       root.getElementById("drawer-arrow").classList.toggle("open", this._showSettings);
+    };
+    showSettings();
+    root.getElementById("btn-drawer").addEventListener("click", () => {
+      this._showSettings = !this._showSettings;
+      showSettings();
     });
 
     const bindSelect = (domId, entityKey) => {
@@ -940,7 +1078,7 @@ class FannConfigCard extends HTMLElement {
     if (!sel) return;
     if (!entityState) {
       sel.disabled = true;
-      sel.innerHTML = `<option>Unavailable</option>`;
+      sel.innerHTML = `<option>${escapeHtml(CARD_STRINGS[this._language].unavailable)}</option>`;
       return;
     }
     sel.disabled = entityState.state === "unavailable";
@@ -1010,14 +1148,15 @@ class FannConfigCard extends HTMLElement {
     // Header Badge
     const badgeEl = root.getElementById("header-badge");
     badgeEl.className = "header-badge";
+    const strings = CARD_STRINGS[this._language];
     if (isWarning) {
-      badgeEl.textContent = "ALARM";
+      badgeEl.textContent = strings.alarm;
       badgeEl.classList.add("alarm");
     } else if (isPending) {
-      badgeEl.textContent = "SYNCING...";
+      badgeEl.textContent = strings.syncing;
       badgeEl.classList.add("syncing");
     } else if (isSleeping) {
-      badgeEl.textContent = "SLEEP (ZZZ)";
+      badgeEl.textContent = strings.sleeping;
     } else {
       badgeEl.textContent = connText;
     }
@@ -1132,6 +1271,7 @@ class FannConfigCardEditor extends HTMLElement {
           d.identifiers.some((pair) => Array.isArray(pair) && pair[0] === "fannconfig"))
     );
 
+    const text = (key) => escapeHtml(CARD_STRINGS[hassLanguage(this._hass)][key]);
     const selectedDevice = this._config.device_id || (devices[0] ? devices[0].id : "");
     const titleVal = this._config.title || "";
     const showControls = this._config.show_controls !== false;
@@ -1172,11 +1312,11 @@ class FannConfigCardEditor extends HTMLElement {
       </style>
       <div class="editor">
         <div class="row">
-          <label>FANN Device</label>
+          <label>${text("device")}</label>
           <select id="ed-device">
             ${
               devices.length === 0
-                ? `<option value="">No FANNconfig devices found</option>`
+                ? `<option value="">${text("noDevices")}</option>`
                 : devices
                     .map(
                       (d) =>
@@ -1190,13 +1330,13 @@ class FannConfigCardEditor extends HTMLElement {
         </div>
 
         <div class="row">
-          <label>Card Title (optional)</label>
+          <label>${text("cardTitle")}</label>
           <input id="ed-title" type="text" value="${escapeHtml(titleVal)}" placeholder="FANN Biobed Control Unit" />
         </div>
 
         <label class="check-row">
           <input id="ed-controls" type="checkbox" ${showControls ? "checked" : ""} />
-          <span>Show settings &amp; schedule dropdowns below control unit</span>
+          <span>${text("showControls")}</span>
         </label>
       </div>
     `;
@@ -1220,7 +1360,9 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "fannconfig-card",
   name: "FANN Biobed Control Unit",
-  description: "Interactive FANN Biobed 5 Control Unit card with live LEDs, LCD display, and settings.",
+  description: CARD_STRINGS[
+    cardLanguage(typeof document === "undefined" ? "" : document.documentElement.lang)
+  ].description,
   preview: true,
 });
 

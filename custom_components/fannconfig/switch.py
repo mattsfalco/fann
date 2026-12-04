@@ -30,7 +30,7 @@ async def async_setup_entry(
 class FannSleepModeSwitch(FannEntity, SwitchEntity):
     """Switch representing device sleep mode (ON = sleeping / Zzz, OFF = awake)."""
 
-    _attr_name = "Sleep mode"
+    _attr_translation_key = "sleep_mode"
     _attr_icon = "mdi:sleep"
 
     def __init__(

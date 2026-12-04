@@ -48,5 +48,96 @@
         }
       }
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "warning": {
+        "name": "Warning"
+      },
+      "changes_pending": {
+        "name": "Changes pending"
+      }
+    },
+    "select": {
+      "run_schedule": {
+        "name": "Run schedule"
+      },
+      "advanced_mode": {
+        "name": "Advanced mode"
+      },
+      "sound": {
+        "name": "Sound"
+      },
+      "delay_start": {
+        "name": "Delay start"
+      },
+      "min_limit": {
+        "name": "Min limit"
+      },
+      "max_limit": {
+        "name": "Max limit"
+      },
+      "runtime_limit": {
+        "name": "Runtime limit"
+      },
+      "time_zone": {
+        "name": "Time zone"
+      }
+    },
+    "sensor": {
+      "connection_status": {
+        "name": "Connection status"
+      },
+      "status_info": {
+        "name": "Status info"
+      },
+      "active_run_schedule": {
+        "name": "Active run schedule"
+      },
+      "wifi_network": {
+        "name": "WiFi network"
+      }
+    },
+    "switch": {
+      "sleep_mode": {
+        "name": "Sleep mode"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_hour": {
+      "message": "Hour {hour} is not a whole number from 0 to 23"
+    },
+    "invalid_duty_cycle": {
+      "message": "{duty_cycle} is not a duty cycle for hour {hour}. Use off, 15m, 30m, 45m, or on"
+    },
+    "not_set_up": {
+      "message": "FANNconfig is not set up"
+    },
+    "device_not_found": {
+      "message": "No FANNconfig device has the ID {dbid}"
+    },
+    "schedule_failed": {
+      "message": "Could not change the hourly schedule of {device}: {error}"
+    },
+    "change_failed": {
+      "message": "Could not change {device}: {error}"
+    }
+  },
+  "services": {
+    "set_hourly_schedule": {
+      "name": "Set hourly schedule",
+      "description": "Changes the duty cycle of one or more hours, and leaves every other setting as it is.",
+      "fields": {
+        "dbid": {
+          "name": "Device ID",
+          "description": "The ID of the controller on fannconfig.se, like 123456. Leave it empty to change every controller."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "The hours to change, from 0 to 23, each with a duty cycle: off, 15m, 30m, 45m, or on."
+        }
+      }
+    }
   }
 }

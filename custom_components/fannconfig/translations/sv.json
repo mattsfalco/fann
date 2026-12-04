@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anslut till FANNconfig",
+        "description": "Logga in med e-postadressen och lösenordet för ditt FANNconfig-konto, eller med serienumret och nyckeln på dekalen på din styrenhet.",
+        "data": {
+          "serial": "Serienummer eller e-postadress",
+          "key": "Nyckel eller lösenord",
+          "scan_interval": "Uppdateringsintervall (sekunder)"
+        },
+        "data_description": {
+          "serial": "E-postadressen du registrerat på fannconfig.se, eller styrenhetens serienummer (t.ex. B00000).",
+          "key": "Lösenordet till ditt konto på fannconfig.se, eller nyckeln på dekalen.",
+          "scan_interval": "60 sekunder rekommenderas och är det kortaste som tillåts, för att inte belasta fannconfig.se. Det längsta är 3600."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logga in på FANNconfig igen",
+        "description": "fannconfig.se godtar inte längre den sparade nyckeln eller det sparade lösenordet för {serial}.",
+        "data": {
+          "key": "Nyckel eller lösenord"
+        },
+        "data_description": {
+          "key": "Lösenordet till ditt konto på fannconfig.se, eller nyckeln på dekalen."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Det gick inte att ansluta till fannconfig.se",
+      "invalid_auth": "Fel serienummer/e-postadress eller nyckel/lösenord",
+      "no_devices": "Inga FANN-enheter hittades på det här kontot",
+      "unknown": "Ett oväntat fel inträffade"
+    },
+    "abort": {
+      "already_configured": "Det här FANNconfig-kontot eller den här styrenheten har redan lagts till"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FANNconfig-alternativ",
+        "data": {
+          "scan_interval": "Uppdateringsintervall (sekunder)"
+        },
+        "data_description": {
+          "scan_interval": "60 sekunder rekommenderas och är det kortaste som tillåts, för att inte belasta fannconfig.se. Det längsta är 3600."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "warning": {
+        "name": "Varning"
+      },
+      "changes_pending": {
+        "name": "Väntande ändringar"
+      }
+    },
+    "select": {
+      "run_schedule": {
+        "name": "Driftschema"
+      },
+      "advanced_mode": {
+        "name": "Avancerat läge"
+      },
+      "sound": {
+        "name": "Ljud"
+      },
+      "delay_start": {
+        "name": "Fördröjd start"
+      },
+      "min_limit": {
+        "name": "Lägsta effektgräns"
+      },
+      "max_limit": {
+        "name": "Högsta effektgräns"
+      },
+      "runtime_limit": {
+        "name": "Gångtidsgräns"
+      },
+      "time_zone": {
+        "name": "Tidszon"
+      }
+    },
+    "sensor": {
+      "connection_status": {
+        "name": "Anslutningsstatus"
+      },
+      "status_info": {
+        "name": "Statusinformation"
+      },
+      "active_run_schedule": {
+        "name": "Aktivt driftschema"
+      },
+      "wifi_network": {
+        "name": "WiFi-nätverk"
+      }
+    },
+    "switch": {
+      "sleep_mode": {
+        "name": "Viloläge"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_hour": {
+      "message": "Timme {hour} är inte ett heltal från 0 till 23"
+    },
+    "invalid_duty_cycle": {
+      "message": "{duty_cycle} är ingen giltig gångtid för timme {hour}. Använd off, 15m, 30m, 45m eller on"
+    },
+    "not_set_up": {
+      "message": "FANNconfig är inte konfigurerat"
+    },
+    "device_not_found": {
+      "message": "Ingen FANNconfig-enhet har id {dbid}"
+    },
+    "schedule_failed": {
+      "message": "Det gick inte att ändra gångtiden per timme för {device}: {error}"
+    },
+    "change_failed": {
+      "message": "Det gick inte att ändra {device}: {error}"
+    }
+  },
+  "services": {
+    "set_hourly_schedule": {
+      "name": "Ställ in gångtid per timme",
+      "description": "Ändrar gångtiden för en eller flera timmar och lämnar alla andra inställningar som de är.",
+      "fields": {
+        "dbid": {
+          "name": "Enhets-id",
+          "description": "Styrenhetens id på fannconfig.se, t.ex. 123456. Lämna tomt för att ändra alla styrenheter."
+        },
+        "hours": {
+          "name": "Timmar",
+          "description": "Timmarna som ska ändras, från 0 till 23, var och en med en gångtid: off, 15m, 30m, 45m eller on."
+        }
+      }
+    }
+  }
+}

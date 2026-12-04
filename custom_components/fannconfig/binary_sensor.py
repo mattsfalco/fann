@@ -31,13 +31,13 @@ class FannBinarySensorEntityDescription(BinarySensorEntityDescription):
 BINARY_SENSOR_DESCRIPTIONS: tuple[FannBinarySensorEntityDescription, ...] = (
     FannBinarySensorEntityDescription(
         key="problem",
-        name="Warning",
+        translation_key="warning",
         device_class=BinarySensorDeviceClass.PROBLEM,
         is_on_fn=lambda dev: dev.is_warning,
     ),
     FannBinarySensorEntityDescription(
         key="changes_pending",
-        name="Changes pending",
+        translation_key="changes_pending",
         device_class=BinarySensorDeviceClass.UPDATE,
         entity_category=EntityCategory.DIAGNOSTIC,
         is_on_fn=lambda dev: dev.is_pending,

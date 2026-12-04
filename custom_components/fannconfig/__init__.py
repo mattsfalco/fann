@@ -49,6 +49,17 @@ SERVICE_SCHEDULE_SCHEMA = vol.Schema(
 )
 
 
+def _error(key: str, **placeholders: object) -> HomeAssistantError:
+    """Build an error that Home Assistant shows in the language of the user."""
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders={
+            name: str(value) for name, value in placeholders.items()
+        },
+    )
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Make the bundled dashboard card available."""
     await hass.http.async_register_static_paths(
@@ -109,28 +120,21 @@ def _async_register_services(hass: HomeAssistant) -> None:
             try:
                 hour_int = int(hour_key)
             except (TypeError, ValueError) as err:
-                raise HomeAssistantError(
-                    f"Invalid hour key '{hour_key}': must be an integer 0..23"
-                ) from err
+                raise _error("invalid_hour", hour=hour_key) from err
             if not 0 <= hour_int <= 23:
-                raise HomeAssistantError(
-                    f"Hour {hour_int} out of range: must be between 0 and 23"
-                )
+                raise _error("invalid_hour", hour=hour_key)
 
             norm_duty = str(duty_val).strip().lower()
             code = HOURLY_DUTY_ALIASES.get(norm_duty)
             if not code:
-                raise HomeAssistantError(
-                    f"Invalid duty cycle '{duty_val}' for hour {hour_int}. "
-                    "Use 'off', '15m', '30m', '45m', or 'on'."
-                )
+                raise _error("invalid_duty_cycle", duty_cycle=duty_val, hour=hour_int)
             updates[f"s{hour_int}"] = code
 
         coordinators: list[FannConfigDataUpdateCoordinator] = list(
             hass.data.get(DOMAIN, {}).values()
         )
         if not coordinators:
-            raise HomeAssistantError("No FANNconfig integration instances loaded")
+            raise _error("not_set_up")
 
         matched = False
         for coordinator in coordinators:
@@ -143,14 +147,14 @@ def _async_register_services(hass: HomeAssistant) -> None:
                         await coordinator.client.update_device_settings(dbid, updates)
                         await coordinator.async_request_refresh()
                     except FannConfigError as err:
-                        raise HomeAssistantError(
-                            f"Failed updating hourly schedule for {dbid}: {err}"
+                        raise _error(
+                            "schedule_failed",
+                            device=coordinator.data[dbid].name,
+                            error=err,
                         ) from err
 
         if not matched:
-            raise HomeAssistantError(
-                f"No FANNconfig device found matching dbid={target_dbid}"
-            )
+            raise _error("device_not_found", dbid=target_dbid)
 
     hass.services.async_register(
         DOMAIN,

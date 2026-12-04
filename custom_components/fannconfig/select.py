@@ -45,7 +45,7 @@ class FannSelectEntityDescription(SelectEntityDescription):
 SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     FannSelectEntityDescription(
         key="run_schedule",
-        name="Run schedule",
+        translation_key="run_schedule",
         icon="mdi:calendar-clock",
         param_key="s35",
         options=list(RUN_SCHEDULE_REV.keys()),
@@ -54,7 +54,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="advanced_mode",
-        name="Advanced mode",
+        translation_key="advanced_mode",
         icon="mdi:tune",
         entity_category=EntityCategory.CONFIG,
         param_key="s59",
@@ -64,7 +64,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="sound",
-        name="Sound",
+        translation_key="sound",
         icon="mdi:volume-high",
         entity_category=EntityCategory.CONFIG,
         param_key="s55",
@@ -74,7 +74,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="delay_start",
-        name="Delay start",
+        translation_key="delay_start",
         icon="mdi:timer-sand",
         entity_category=EntityCategory.CONFIG,
         param_key="s33",
@@ -84,7 +84,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="min_limit",
-        name="Min limit",
+        translation_key="min_limit",
         icon="mdi:flash-outline",
         entity_category=EntityCategory.CONFIG,
         param_key="s24",
@@ -94,7 +94,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="max_limit",
-        name="Max limit",
+        translation_key="max_limit",
         icon="mdi:flash",
         entity_category=EntityCategory.CONFIG,
         param_key="s25",
@@ -104,7 +104,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="runtime_limit",
-        name="Runtime limit",
+        translation_key="runtime_limit",
         icon="mdi:clock-end",
         entity_category=EntityCategory.CONFIG,
         param_key="s34",
@@ -114,7 +114,7 @@ SELECT_DESCRIPTIONS: tuple[FannSelectEntityDescription, ...] = (
     ),
     FannSelectEntityDescription(
         key="time_zone",
-        name="Time zone",
+        translation_key="time_zone",
         icon="mdi:map-clock",
         entity_category=EntityCategory.CONFIG,
         param_key="s54",
