@@ -274,7 +274,11 @@ class FannConfigClient:
         return network.get_text(strip=True) or None
 
     async def get_device_settings(self, dbid: str) -> dict[str, str]:
-        """Fetch and parse all form inputs and selects from settings.jsp."""
+        """Fetch and parse all form inputs and selects from settings.jsp.
+
+        Only values the page shows are returned. A setting the page leaves out,
+        or a select without a selected option, is missing from the result.
+        """
         html = await self._request(
             "GET",
             "/settings.jsp",
@@ -297,19 +301,19 @@ class FannConfigClient:
             if not name:
                 continue
             selected_opt = sel.select_one("option[selected]")
-            if not selected_opt:
-                selected_opt = sel.select_one("option")
-            val = str(selected_opt.get("value", "")) if selected_opt else ""
+            if selected_opt is None or selected_opt.get("value") is None:
+                # Unknown, so it is never sent back
+                continue
+            val = str(selected_opt["value"])
             # Normalize raw HTML '<' quirk for s34 ('Off' == 'A')
             if name == "s34" and val == "<":
                 val = "A"
             settings[name] = val
 
+        # Not device settings, but how the site knows what to save
         settings["dbid"] = str(dbid)
         settings.setdefault("ha", "null")
         settings["isSave"] = "true"
-        settings.setdefault("s38", "A")
-        settings.setdefault("s39", "J")
         return settings
 
     async def set_sleep_state(self, dbid: str, sleep: bool) -> None:
@@ -325,9 +329,19 @@ class FannConfigClient:
     async def update_device_settings(
         self, dbid: str, updates: dict[str, str]
     ) -> dict[str, str]:
-        """Perform a safe Read-Modify-Write update on settings.jsp."""
+        """Perform a safe Read-Modify-Write update on settings.jsp.
+
+        The site overwrites every setting with what is posted, so the write is
+        refused when the page did not show all of them.
+        """
         async with self._write_lock:
             current = await self.get_device_settings(dbid)
+            missing = [key for key in SETTINGS_FIELD_ORDER if key not in current]
+            if missing:
+                raise FannConfigError(
+                    "fannconfig.se did not show the current value of "
+                    f"{', '.join(missing)}, so nothing was saved"
+                )
             merged = {**current, **updates}
             merged["dbid"] = str(dbid)
             merged["ha"] = merged.get("ha") or "null"
@@ -336,15 +350,12 @@ class FannConfigClient:
             if merged.get("s34") == "<":
                 merged["s34"] = "A"
 
-            ordered_payload: list[tuple[str, str]] = []
-            seen: set[str] = set()
-            for key in SETTINGS_FIELD_ORDER:
-                if key in merged:
-                    ordered_payload.append((key, str(merged[key])))
-                    seen.add(key)
-            for key, val in merged.items():
-                if key not in seen:
-                    ordered_payload.append((key, str(val)))
+            ordered_payload = [(key, str(merged[key])) for key in SETTINGS_FIELD_ORDER]
+            ordered_payload += [
+                (key, str(val))
+                for key, val in merged.items()
+                if key not in SETTINGS_FIELD_ORDER
+            ]
 
             await self._request("POST", "/settings.jsp", data=ordered_payload)
             return merged
