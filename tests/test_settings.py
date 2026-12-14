@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -42,6 +43,39 @@ READ_VALUES = {
     "s0": "D",
     "s10": "E",
     "s23": "B",
+}
+
+
+# A settings page saved from fannconfig.se, with the dbid and serial number of the tests
+REAL_PAGE = (Path(__file__).parent / "fixtures" / "settings.html").read_text(
+    encoding="utf-8"
+)
+REAL_VALUES = {
+    "dbid": DBID,
+    "ha": "null",
+    "isSave": "true",
+    "s38": "A",
+    "s39": "J",
+    "s54": "B",
+    "s33": "A",
+    "s55": "C",
+    "s35": "A",
+    "s59": "A",
+    "s57": "A",
+    "s24": "B",
+    "s25": "I",
+    "s26": "A",
+    "s27": "A",
+    "s28": "A",
+    "s30": "C",
+    "s29": "A",
+    "s31": "C",
+    "s32": "A",
+    "s34": "F",
+    **{
+        f"s{hour}": "A" if 7 <= hour <= 9 or 15 <= hour <= 19 else "B"
+        for hour in range(24)
+    },
 }
 
 
@@ -125,15 +159,58 @@ async def test_error_names_the_unknown_settings(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """The error says which settings the site did not show."""
-    await _setup(
-        hass, aioclient_mock, settings_page({"s38": None}, unselected={"s25"})
-    )
+    await _setup(hass, aioclient_mock, settings_page({"s38": None}, unselected={"s25"}))
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(*SOUND_OFF, blocking=True)
     assert str(err.value) == (
         "Could not change FANN BB5 (B00000): fannconfig.se did not show the "
         "current value of s38, s25, so nothing was saved"
     )
+
+
+async def test_real_settings_page(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The page of the site is read whole, and written back with one change."""
+    await _setup(hass, aioclient_mock, REAL_PAGE)
+    states = {
+        "run_schedule": "Standard",
+        "advanced_mode": "On",
+        "sound": "Off",
+        "delay_start": "NA",
+        "min_limit": "100W",
+        "max_limit": "NA",
+        "runtime_limit": "4h",
+        "time_zone": "Central",
+    }
+    for key, state in states.items():
+        assert hass.states.get(f"select.fann_bb5_b00000_{key}").state == state
+
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.fann_bb5_b00000_sound", "option": "Auto"},
+        blocking=True,
+    )
+    [body] = _posts(aioclient_mock)
+    assert body == [
+        (key, "A" if key == "s55" else REAL_VALUES[key]) for key in SETTINGS_FIELD_ORDER
+    ]
+
+
+async def test_real_settings_page_with_runtime_limit_off(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The site shows Off as '<', which is read as Off."""
+    page = REAL_PAGE.replace(
+        '<option value="<" > Off', '<option value="<" selected > Off'
+    ).replace('<option value="F" selected > 4h', '<option value="F" > 4h')
+    await _setup(hass, aioclient_mock, page)
+    assert hass.states.get("select.fann_bb5_b00000_runtime_limit").state == "Off"
+
+    await hass.services.async_call(*HOUR_OFF, blocking=True)
+    [body] = _posts(aioclient_mock)
+    assert dict(body) == REAL_VALUES | {"s34": "A", "s10": "A"}
 
 
 async def test_unknown_setting_is_shown_as_unknown(
