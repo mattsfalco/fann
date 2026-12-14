@@ -41,8 +41,8 @@ Needs Home Assistant 2026.11 or newer.
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mattsfalco&repository=fann&category=integration)
 
-1. Select the badge above, and add the repository.
-2. Download **FANNconfig**.
+1. In Home Assistant, open the **Marketplace**, and search for **FANNconfig**. Or select the badge above to go straight to it.
+2. Download **FANNconfig**, and restart Home Assistant.
 
 To install it by hand, copy `custom_components/fannconfig` to the `custom_components` folder in your Home Assistant configuration folder, and restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
