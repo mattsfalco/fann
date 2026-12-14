@@ -110,6 +110,7 @@ data:
 
 - Settings are sent to fannconfig.se, and the controller picks them up the next time it checks in. Until then, **Changes pending** is on.
 - fannconfig.se saves all settings of a controller at once. The integration reads the current settings right before every change, so it keeps what you set elsewhere.
+- If fannconfig.se does not show the current value of a setting, the integration does not guess it: the setting shows as unknown, and changes are not sent, with an error that names the setting. This keeps a change from resetting other settings.
 - How the site works is described in [docs/PROTOCOL.md](https://github.com/mattsfalco/fann/blob/main/docs/PROTOCOL.md).
 
 ## Remove

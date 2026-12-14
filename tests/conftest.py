@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Collection, Generator
 import json
 from pathlib import Path
 from typing import Any
@@ -45,18 +45,36 @@ WIFI_STATUS = (
 LOGIN_PAGE = '<form action="/login.jsp"><input id="login_password_text"></form>'
 
 
-def settings_page() -> str:
-    """Build a settings.jsp form with every field the site posts back."""
-    hidden = {"dbid": DBID, "ha": "null", "isSave": "true", "s38": "A", "s39": "J"}
-    inputs = "".join(
-        f'<input type="hidden" name="{name}" value="{value}">'
-        for name, value in hidden.items()
+HIDDEN_FIELDS = ("dbid", "ha", "isSave", "s38", "s39")
+
+
+def settings_page(
+    changes: dict[str, str | None] | None = None,
+    unselected: Collection[str] = (),
+) -> str:
+    """Build a settings.jsp form with every field the site posts back.
+
+    `changes` gives fields another value, or leaves them out with None. The
+    selects in `unselected` have no selected option.
+    """
+    values: dict[str, str | None] = (
+        dict.fromkeys(SETTINGS_FIELD_ORDER, "A")
+        | {"dbid": DBID, "ha": "null", "isSave": "true", "s39": "J", "s34": "<"}
+        | (changes or {})
     )
+    inputs = "".join(
+        f'<input type="hidden" name="{name}" value="{values[name]}">'
+        for name in HIDDEN_FIELDS
+        if values[name] is not None
+    )
+    # The selected option is not the first, like most settings on the site
     selects = "".join(
-        f'<select name="{name}"><option value="{"<" if name == "s34" else "A"}" '
-        'selected></option><option value="B"></option></select>'
-        for name in SETTINGS_FIELD_ORDER
-        if name not in hidden
+        f'<select name="{name}">'
+        f'<option value="{"B" if value == "A" else "A"}"></option>'
+        f'<option value="{value}"{"" if name in unselected else " selected"}></option>'
+        "</select>"
+        for name, value in values.items()
+        if name not in HIDDEN_FIELDS and value is not None
     )
     return f'<form method="POST" action="settings.jsp">{inputs}{selects}</form>'
 
@@ -98,6 +116,7 @@ def mock_site(
     aioclient_mock: AiohttpClientMocker,
     device_card: str = DEVICE_CARD,
     wifi: dict[str, Any] | None = None,
+    settings: str | None = None,
 ) -> None:
     """Mock a working fannconfig.se account with one device."""
     devices = json.dumps([{"id": "dynamiclist", "data": device_card}])
@@ -110,7 +129,10 @@ def mock_site(
     aioclient_mock.get(
         f"{BASE_URL}/dynamic.jsp", params={"type": "user"}, text=devices
     )
-    aioclient_mock.get(f"{BASE_URL}/settings.jsp", text=settings_page())
+    aioclient_mock.get(
+        f"{BASE_URL}/settings.jsp",
+        text=settings_page() if settings is None else settings,
+    )
     aioclient_mock.post(f"{BASE_URL}/settings.jsp", text="<html>saved</html>")
     aioclient_mock.get(f"{BASE_URL}/zzz.jsp", text="ok")
 

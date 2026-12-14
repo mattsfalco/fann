@@ -74,6 +74,7 @@ Session state is tracked via standard Java servlet cookies (`JSESSIONID`). No CS
 ### 2.5 Write Settings — `POST /settings.jsp`
 - **Headers:** `Content-Type: application/x-www-form-urlencoded`
 - **Behavior:** **Full state overwrite.** All 43 form parameters must be posted together; omitted parameters may reset or corrupt device state. After a successful `POST`, `status_text` changes to `Changes pending` (`yellow.svg`) until the BB5 controller checks in and applies the configuration.
+- **Integration:** Reads `settings.jsp` right before every write, and posts back exactly what it read, with only the changed settings replaced. If the page leaves out a parameter of the table below, or a `<select>` has no `selected` option, the integration posts nothing and reports an error. It never fills in a value it did not read.
 
 ---
 
@@ -84,8 +85,8 @@ Session state is tracked via standard Java servlet cookies (`JSESSIONID`). No CS
 | `dbid` | Device DB ID | e.g. `"123456"` |
 | `ha` | Hardware/HA flag | `"null"` |
 | `isSave` | Save trigger | `"true"` |
-| `s38` | `Override_ECT_MINLIMIT` | `"A"` (hidden input) |
-| `s39` | `Override_ECT_MAXLIMIT` | `"J"` (hidden input) |
+| `s38` | `Override_ECT_MINLIMIT` | Hidden input, e.g. `"A"`. Posted back as read |
+| `s39` | `Override_ECT_MAXLIMIT` | Hidden input, e.g. `"J"`. Posted back as read |
 | `s54` | Time zone | `A`: Western, `B`: Central, `C`: Eastern, `D`: Manual |
 | `s33` | Delay start | `A`: NA, `B`: No delay, `C`: 24h, `D`: 48h, `E`: 72h, `F`: 1 week |
 | `s55` | Sound | `A`: Auto, `B`: On, `C`: Off |

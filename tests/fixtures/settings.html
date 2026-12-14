@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FANNconfig</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" type="text/css" href="static/css/main.css">
+<link rel="icon" href="static/img/icon.png">
+<script src="static/js/info.js"></script>
+<script src="backendCheck.js"></script>
+<link rel="stylesheet" type="text/css" href="static/css/settings.css">
+<script src="static/js/dynamic.js"></script>
+<script src="static/js/settings.js"></script>
+</head>
+<body onload='init("123456","null","select_s59","select_s35","device",0)'>
+<div id="preload">
+<img src="/static/img/green.svg">
+<img src="/static/img/yellow.svg">
+<img src="/static/img/greenZ.svg">
+<img src="/static/img/grey.svg">
+<img src="/static/img/wifi_grey.png">
+<img src="/static/img/wifi_green.png">
+<img src="/static/img/wifi_yellow.png">
+</div>
+<div id="main_main">
+<div id="main_left"></div>
+<div id="main_center">
+<div id="main_top">
+<div id="main_logo"><img alt='' src="static/img/logo-fann-config.svg"></div>
+<div id="main_user"><a href="user.jsp"><img alt='' src="static/img/user.svg"></a></div>
+</div>
+<div id="main_content">
+<div id="dynamicInfo" class="infoDiv">
+<img src="static/img/dynamicInfoS.png" id="dynamicInfoImg">
+<b>1. Name:</b><br>
+Name of device set in user settings or serial number if no name is set<br>
+<br>
+<b>2. Updated:</b><br>
+Last contact with device<br>
+<br>
+<b>3. Status info:</b><br>
+Warnings and information about device status<br>
+<br>
+<b>4. Status indicator:</b><br>
+Green=OK<br>
+Green + Zzz=Device is in sleep mode with all warnings cleared<br>
+Red=Warning<br>
+Yellow=Connected, but changes pending<br>
+Gray=Not connected, status unknown<br>
+<br>
+<b>5. Sleep button:</b><br>
+On=Wake up device<br>
+Zzz=Put device to sleep<br>
+Red=Warning<br>
+Yellow=Connected, but changes pending<br>
+Gray=Not connected, status unknown<br>
+</div>
+<div id="dynamicInfoIcon"><a href="#"><img src="static/img/info.png" class="infoImg" onclick="showInfo('dynamicInfo')"></a></div>
+<div id="dynamiclist">
+<div class="dynamiclistDevice"><div class="dynamiclistDeviceLine"><div id="banner_im"><img alt='' src="static/img/bb5.svg"></div><div class="dynamiclistDeviceLeft"><div class="dynamiclistDeviceNickname">B00000</div><div class="dynamiclistDeviceConnect">Updated: 2026-12-10</div><div class="dynamiclistDeviceStatus">Connection lost</div><div class="dynamiclistDeviceStatus">Status unknown</div></div><div class="dynamiclistDeviceRight"><img id='i_status_123456' class='statusImg' src="/static/img/grey.svg"><a href='#'><img class='zzzImg' id='i_zzz_123456' src='/static/img/onButton.svg' onclick='zzz(123456)'></a></div></div></div>
+</div>
+<div id="WiFiTitle">Wifi</div>
+<div id="WiFiInfo">
+<div id="wifiDynamic">NA</div><div id="wifi_change_div"><form action="wifi.jsp"><input type="hidden" name="dbid" id="dbid_input" value="123456"><input type="hidden" name="ha" id="ha_input" value="null"><input id="wifiChangeButton" type="submit" value="Change" /></form></div>
+</div>
+<div id="settingsTitle">Settings</div>
+<div id="select_main">
+<form method="POST" action="settings.jsp">
+<input type="hidden" name="dbid" id="dbid_input" value="123456"><input type="hidden" name="ha" id="ha_input" value="null">
+<input type="hidden" name="isSave" id="save_input" value='true'>
+<input type="hidden" name="s38" id="Override_ECT_MINLIMIT" value='A'>
+<input type="hidden" name="s39" id="Override_ECT_MAXLIMIT" value='J'>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_0" >
+<div class="select_title">Time zone
+</div>
+<div class="select_line">
+<select name="s54" id="select_s54" class="fannconfig_select fannconfig_select_type_0" data-fannconfig_type="0"  data-fannconfig_default="B" onchange='onChangeColor("select_s54")'>
+<option value="A" > Western</option>
+<option value="B" selected > Central</option>
+<option value="C" > Eastern</option>
+<option value="D" > Manual</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_54')">
+</div>
+<div class="infoDiv" id="info_54">
+Get time from wifi. Western:Oslo, Central:Stockholm, Eastern:Helsinki Manual:Don't get time
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_0" >
+<div class="select_title">Delay start
+</div>
+<div class="select_line">
+<select name="s33" id="select_s33" class="fannconfig_select fannconfig_select_type_0" data-fannconfig_type="0"  data-fannconfig_default="A" onchange='onChangeColor("select_s33")'>
+<option value="A" selected > NA</option>
+<option value="B" > No delay</option>
+<option value="C" > 24h</option>
+<option value="D" > 48h</option>
+<option value="E" > 72h</option>
+<option value="F" > 1 week</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_33')">
+</div>
+<div class="infoDiv" id="info_33">
+This setting will return to NA when confirmed by the device.<br> Select how long to delay running fan. To reset to normal operation select No Delay.
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_0" >
+<div class="select_title">Sound
+</div>
+<div class="select_line">
+<select name="s55" id="select_s55" class="fannconfig_select fannconfig_select_type_0" data-fannconfig_type="0"  data-fannconfig_default="A" onchange='onChangeColor("select_s55")'>
+<option value="A" > Auto</option>
+<option value="B" > On</option>
+<option value="C" selected > Off</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_55')">
+</div>
+<div class="infoDiv" id="info_55">
+Auto:Sound is <b>ON</b> from 07:00 to 22:00 and <b>OFF</b> during the night.
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_0" >
+<div class="select_title">Run schedule
+</div>
+<div class="select_line">
+<select name="s35" id="select_s35" class="fannconfig_select fannconfig_select_type_0" data-fannconfig_type="0"  data-fannconfig_default="A"  onchange='manual_change("select_s35")'>
+<option value="A" selected > Standard</option>
+<option value="B" > Day</option>
+<option value="C" > Night</option>
+<option value="D" > Service</option>
+<option value="E" > Manual</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_35')">
+</div>
+<div class="infoDiv" id="info_35">
+Preset run schedule<br>Standard: 15min/hour 10:00-14:00 and 20:00-06:00<br>Day: 15min/hour 07:00-22:00<br>Night: 30min/hour(2x15min) 23:00-07:00<br>Service: Allways on<br>Manual: Set run times manually
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_0 advanced_select" >
+<div class="select_title">Advanced mode
+</div>
+<div class="select_line">
+<select name="s59" id="select_s59" class="fannconfig_select fannconfig_select_type_0" data-fannconfig_type="0"  data-fannconfig_default="A"  onchange='advanced_change("select_s59")'>
+<option value="A" selected > On</option>
+<option value="B" > Off</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_59')">
+</div>
+<div class="infoDiv" id="info_59">
+When <b>Off</b> all advanced settings are reset to default
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">HTTPS
+</div>
+<div class="select_line">
+<select name="s57" id="select_s57" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="A" onchange='onChangeColor("select_s57")'>
+<option value="A" selected > On</option>
+<option value="B" > Off</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Min limit
+</div>
+<div class="select_line">
+<select name="s24" id="select_s24" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="B" onchange='onChangeColor("select_s24")'>
+<option value="A" > NA</option>
+<option value="B" selected > 100W</option>
+<option value="C" > 150W</option>
+<option value="D" > 200W</option>
+<option value="E" > 250W</option>
+<option value="F" > 300W</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_24')">
+</div>
+<div class="infoDiv" id="info_24">
+Warning if motor power is below set value
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Max limit
+</div>
+<div class="select_line">
+<select name="s25" id="select_s25" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="F" onchange='onChangeColor("select_s25")'>
+<option value="A" > 200W</option>
+<option value="B" > 250</option>
+<option value="C" > 300W</option>
+<option value="D" > 350W</option>
+<option value="E" > 400W</option>
+<option value="F" > 425W</option>
+<option value="G" > 450W</option>
+<option value="H" > 500W</option>
+<option value="I" selected > NA</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_25')">
+</div>
+<div class="infoDiv" id="info_25">
+Warning if motor power is above set value
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Sensor1
+</div>
+<div class="select_line">
+<select name="s26" id="select_s26" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="A" onchange='onChangeColor("select_s26")'>
+<option value="A" selected > Off</option>
+<option value="B" > Normally closed</option>
+<option value="C" > Normally open</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Sensor2
+</div>
+<div class="select_line">
+<select name="s27" id="select_s27" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="A" onchange='onChangeColor("select_s27")'>
+<option value="A" selected > Off</option>
+<option value="B" > Normally closed</option>
+<option value="C" > Normally open</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Sensor3
+</div>
+<div class="select_line">
+<select name="s28" id="select_s28" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="A" onchange='onChangeColor("select_s28")'>
+<option value="A" selected > Off</option>
+<option value="B" > Normally closed</option>
+<option value="C" > Normally open</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Sensor3 Limit
+</div>
+<div class="select_line">
+<select name="s30" id="select_s30" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="C" onchange='onChangeColor("select_s30")'>
+<option value="A" > 1</option>
+<option value="B" > 2</option>
+<option value="C" selected > 3</option>
+<option value="D" > 4</option>
+<option value="E" > 5</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Sensor4
+</div>
+<div class="select_line">
+<select name="s29" id="select_s29" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="A" onchange='onChangeColor("select_s29")'>
+<option value="A" selected > Off</option>
+<option value="B" > Normally closed</option>
+<option value="C" > Normally open</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Sensor4 Limit
+</div>
+<div class="select_line">
+<select name="s31" id="select_s31" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="C" onchange='onChangeColor("select_s31")'>
+<option value="A" > 1</option>
+<option value="B" > 2</option>
+<option value="C" selected > 3</option>
+<option value="D" > 4</option>
+<option value="E" > 5</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_1" style="visibility:hidden; position:absolute">
+<div class="select_title">Out 1 on
+</div>
+<div class="select_line">
+<select name="s32" id="select_s32" class="fannconfig_select fannconfig_select_type_1" data-fannconfig_type="1"  data-fannconfig_default="A" onchange='onChangeColor("select_s32")'>
+<option value="A" selected > Never</option>
+<option value="B" > Any warning</option>
+<option value="C" > No warning</option>
+<option value="D" > Sensor1 closed</option>
+<option value="E" > Sensor1 open</option>
+<option value="F" > Sensor2 closed</option>
+<option value="G" > Sensor2 open</option>
+<option value="H" > Sensor3 closed</option>
+<option value="I" > Sensor3 open</option>
+<option value="J" > Sensor4 closed</option>
+<option value="K" > Sensor4 open</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">Runtime limit
+</div>
+<div class="select_line">
+<select name="s34" id="select_s34" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="F"  data-fannconfig_defaulta="F"  data-fannconfig_defaultb="F"  data-fannconfig_defaultc="F"  data-fannconfig_defaultd="F" onchange='onChangeColor("select_s34")'>
+<option value="<" > Off</option>
+<option value="B" > 2h</option>
+<option value="C" > 2h30min</option>
+<option value="D" > 3h</option>
+<option value="E" > 3h30min</option>
+<option value="F" selected > 4h</option>
+<option value="G" > 4h30min</option>
+<option value="G" > 5h</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_34')">
+</div>
+<div class="infoDiv" id="info_34">
+Warning if total run time is set below this value
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">00:00-01:00
+</div>
+<div class="select_line">
+<select name="s0" id="select_s0" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s0")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+<img src="static/img/info.png" class="infoImg" onclick="showInfo('info_0')">
+</div>
+<div class="infoDiv" id="info_0">
+Set time and duration for fan
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">01:00-02:00
+</div>
+<div class="select_line">
+<select name="s1" id="select_s1" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s1")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">02:00-03:00
+</div>
+<div class="select_line">
+<select name="s2" id="select_s2" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s2")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">03:00-04:00
+</div>
+<div class="select_line">
+<select name="s3" id="select_s3" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s3")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">04:00-05:00
+</div>
+<div class="select_line">
+<select name="s4" id="select_s4" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s4")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">05:00-06:00
+</div>
+<div class="select_line">
+<select name="s5" id="select_s5" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s5")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">06:00-07:00
+</div>
+<div class="select_line">
+<select name="s6" id="select_s6" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s6")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">07:00-08:00
+</div>
+<div class="select_line">
+<select name="s7" id="select_s7" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s7")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">08:00-09:00
+</div>
+<div class="select_line">
+<select name="s8" id="select_s8" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s8")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">09:00-10:00
+</div>
+<div class="select_line">
+<select name="s9" id="select_s9" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s9")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">10:00-11:00
+</div>
+<div class="select_line">
+<select name="s10" id="select_s10" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s10")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">11:00-12:00
+</div>
+<div class="select_line">
+<select name="s11" id="select_s11" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s11")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">12:00-13:00
+</div>
+<div class="select_line">
+<select name="s12" id="select_s12" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s12")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">13:00-14:00
+</div>
+<div class="select_line">
+<select name="s13" id="select_s13" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s13")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">14:00-15:00
+</div>
+<div class="select_line">
+<select name="s14" id="select_s14" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s14")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">15:00-16:00
+</div>
+<div class="select_line">
+<select name="s15" id="select_s15" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s15")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">16:00-17:00
+</div>
+<div class="select_line">
+<select name="s16" id="select_s16" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s16")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">17:00-18:00
+</div>
+<div class="select_line">
+<select name="s17" id="select_s17" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s17")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">18:00-19:00
+</div>
+<div class="select_line">
+<select name="s18" id="select_s18" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s18")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">19:00-20:00
+</div>
+<div class="select_line">
+<select name="s19" id="select_s19" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="A"  data-fannconfig_defaulta="A"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s19")'>
+<option value="A" selected > Off</option>
+<option value="B" > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">20:00-21:00
+</div>
+<div class="select_line">
+<select name="s20" id="select_s20" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s20")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">21:00-22:00
+</div>
+<div class="select_line">
+<select name="s21" id="select_s21" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s21")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">22:00-23:00
+</div>
+<div class="select_line">
+<select name="s22" id="select_s22" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s22")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div class="fannconfig_select_holder fannconfig_select_holder_type_3" style="visibility:hidden; position:absolute">
+<div class="select_title">23:00-24:00
+</div>
+<div class="select_line">
+<select name="s23" id="select_s23" class="fannconfig_select fannconfig_select_type_3" data-fannconfig_type="3"  data-fannconfig_default="B"  data-fannconfig_defaulta="B"  data-fannconfig_defaultb="B"  data-fannconfig_defaultc="C"  data-fannconfig_defaultd="D" onchange='onChangeColor("select_s23")'>
+<option value="A" > Off</option>
+<option value="B" selected > 15 min on 45 min off</option>
+<option value="C" > 30 min on 30 min off</option>
+<option value="D" > 45 min on 15 min off</option>
+<option value="E" > On</option>
+</select>
+</div>
+</div>
+<div id="settings_buttons">
+<input id="settings_save_button" class="mybutton" style="visibility:hidden; position:absolute" type="submit" value="Save"/></form>
+<form class="shortForm" method="GET" action="settings.jsp"> <input type="hidden" name="dbid" id="dbid_input" value="123456"><input type="hidden" name="ha" id="ha_input" value="null"><input class="mybutton" id="settings_cancel_button" style="visibility:hidden; position:absolute" type="submit" value="Cancel"/></form>
+<form class="shortForm" method="GET" action="settings.jsp"> <input type="hidden" name="dbid" id="dbid_input" value="123456"><input type="hidden" name="ha" id="ha_input" value="null"><div id="refreshButtonDiv">NULL</div></form>
+</div>
+</div>
+<div id="endLine"></div>
+<form class="shortForm" method="GET" action="list.jsp"><input type="hidden" name="dbid" id="dbid_input" value="123456"><input type="hidden" name="ha" id="ha_input" value="null"><div id="settings_button_box" class="button_box"><input class="mybutton" id="settings_cancel_button" type="submit" value="Back"/></div></form>
+</div>
+</div>
+<div id="main_right">
+</div>
+</div>
+<div id=main_footer></div>
+</body>
+</html>
