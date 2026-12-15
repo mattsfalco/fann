@@ -2,6 +2,10 @@
 
 Monitor and control FANN Wi-Fi wastewater controllers from Home Assistant, through your [fannconfig.se](https://fannconfig.se) account.
 
+![The FANNconfig dashboard card in the light and dark theme of Home Assistant. On the left, the controller is running and the settings are open. On the right, it is in sleep mode.](https://raw.githubusercontent.com/mattsfalco/fann/main/docs/images/card.png)
+
+*The dashboard card that comes with the integration, in the light and the dark theme. Left: running, with the settings open. Right: in sleep mode.*
+
 Tested with the FANN BB5 WiFi controller. Other models that show up in your fannconfig.se account may work too. If yours does, or does not, please [open an issue](https://github.com/mattsfalco/fann/issues).
 
 The controllers are made by FANN VA-teknik. Their manuals are on [fann.se](https://fann.se) in Sweden and [fann-norge.no](https://fann-norge.no) in Norway.
@@ -63,7 +67,7 @@ You can change the polling interval later in the options of the integration. If 
 
 ## Dashboard card
 
-The integration comes with a card that looks like the control unit, with live LEDs, the display, and the settings. Edit a dashboard, select **Add card**, and search for **FANN Biobed Control Unit**.
+The integration comes with a card that looks like the control unit, with live LEDs, the display, and the settings, as in the picture at the top. Edit a dashboard, select **Add card**, and search for **FANN Biobed Control Unit**.
 
 The buttons don't do the same as on the real unit: the arrows change the run schedule, and holding the diamond for 3 seconds turns sleep mode on or off.
 
