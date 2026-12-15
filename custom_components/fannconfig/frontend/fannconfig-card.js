@@ -3,7 +3,7 @@
  * Bundled with the FANNconfig Home Assistant integration
  */
 
-const CARD_VERSION = "1.1.1";
+const CARD_VERSION = "1.1.2";
 
 const SLEEP_HOLD_MS = 3000;
 
